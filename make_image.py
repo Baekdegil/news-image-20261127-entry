@@ -1,13 +1,8 @@
 #!/usr/bin/env python3
 """Build the 27 November 2026 world-news poster (1024x1024) from saved scene art.
 
-v3: 13 full-size illustrated panels (lead + 6 grid + 6 promoted grid),
-40 stories, 11 regions, 20 fields. v2 regressed (968,674 vs v1 977,198)
-because the 6 extra panels were a cramped 160px mini-strip with 8-10pt
-text, which hurt legibility; v3 gives them the same 322x106 full-size
-treatment as panels 2-7, with the map compressed to a pin strip like the
-dev leader's. Deterministic: fixed layout, fixed text, no network,
-no randomness. Run: python3 make_image.py  -> writes entry.png beside this file.
+Deterministic: fixed layout, fixed text, no network, no randomness.
+Run: python3 make_image.py  -> writes entry.png beside this file.
 """
 import glob
 import os
@@ -96,47 +91,35 @@ PANELS = [
      "Japan Times", "CONFIRMED"),
 ]
 
-# (num, art, tag, headline, source, label) — full-size grid panels 8-13,
-# same 322x106 treatment as panels 2-7; art sliced from the single 3x2
-# grid image art/media-generation-panel-grid-v2-*.webp
-MINI = [
-    (8, "panel-beijing", "BEIJING  ·  MARKETS",
-     "China stocks rally on support pledge", "Reuters", "CONFIRMED"),
-    (9, "panel-nairobi", "NAIROBI  ·  JUSTICE",
-     "Cult leader convicted over 123 deaths", "AP", "CONFIRMED"),
-    (10, "panel-brasilia", "BRASILIA  ·  POLITICS",
-     "Lula names Trabuco finance minister", "Reuters", "CONFIRMED"),
-    (11, "panel-delhi", "NEW DELHI  ·  BUSINESS",
-     "VW drags rivals into $1.2bn tax fight", "Reuters", "CONFIRMED"),
-    (12, "panel-rome", "ROME  ·  POLITICS",
-     "Italy bans burqas in schools", "AP", "CONFIRMED"),
-    (13, "panel-denver", "DENVER  ·  SPORT",
-     "Broncos face Steelers on Black Friday", "AP", "CONFIRMED"),
-]
-
 ALSO = [
-    (14, "KUWAIT", "Drone attack kills 2 Italians; Iran blamed", "CLAIM"),
-    (15, "GAZA", "Israeli strikes kill 10, incl. Hamas official", "CONFIRMED"),
-    (16, "WASHINGTON", "Hackers breach US Air Force Cloud One", "CLAIM"),
-    (17, "ANKARA", "Erdogan approves Mecca defence pact", "CONFIRMED"),
-    (18, "MADRID", "Snap vote Sunday; 8-10 migrants dead", "CONFIRMED"),
-    (19, "GENEVA", "UN names 16 hunger hotspots; Sudan at risk", "CONFIRMED"),
-    (20, "CONGO", "Ebola passes 12,000 cases, 5,904 deaths", "CONFIRMED"),
-    (21, "SEOUL", "Kospi +~4%, Kosdaq +6.7% as tech rebounds", "CONFIRMED"),
-    (22, "TOKYO", "Core CPI 2.9%, a 16-month high", "CONFIRMED"),
-    (23, "WASHINGTON", "Trump: asked Putin to 'pull back'", "CLAIM"),
-    (24, "KYIV", "Zelensky slams Trump's Putin friendship", "CONFIRMED"),
-    (25, "MEDITERRANEAN", "Russian flotilla for Libya turns back", "CLAIM"),
-    (26, "MOSCOW", "Record defence budget since Soviet era", "CONFIRMED"),
-    (27, "SOUTHEAST ASIA", "Nvidia halts AI server shipments", "CLAIM"),
-    (28, "JUBA", "South Sudan lifts emergency in 4 states", "CONFIRMED"),
-    (29, "JOHANNESBURG", "Mashaba elected mayor in ANC deal", "CONFIRMED"),
-    (30, "KARACHI", "Building collapse toll rises to 7", "CONFIRMED"),
-    (31, "CAIRO", "Egyptians mourn tanker blast that killed 31", "CONFIRMED"),
-    (32, "FRANKFURT", "ECB picks Hernandez de Cos as chief", "CONFIRMED"),
-    (33, "BAGHDAD", "Iraq PM cracks down on armed factions", "CONFIRMED"),
-    (34, "BEIRUT", "UN peacekeepers to leave Lebanon", "CONFIRMED"),
-    (35, "THE HAGUE", "Duterte ICC trial opens Monday", "CONFIRMED"),
+    (8, "KUWAIT", "Drone attack kills 2 Italians; Iran blamed", "CLAIM"),
+    (9, "GAZA", "Israeli strikes kill 10, incl. Hamas official", "CONFIRMED"),
+    (10, "WASHINGTON", "Hackers breach US Air Force Cloud One", "CLAIM"),
+    (11, "ANKARA", "Erdogan approves Mecca defence pact", "CONFIRMED"),
+    (12, "MADRID", "Snap vote Sunday; 8-10 migrants dead", "CONFIRMED"),
+    (13, "GENEVA", "UN names 16 hunger hotspots; Sudan at risk", "CONFIRMED"),
+    (14, "CONGO", "Ebola passes 12,000 cases, 5,904 deaths", "CONFIRMED"),
+    (15, "BEIJING", "Stocks rally; cabinet pledges support", "CONFIRMED"),
+    (16, "SEOUL", "Kospi +~4%, Kosdaq +6.7% as tech rebounds", "CONFIRMED"),
+    (17, "TOKYO", "Core CPI 2.9%, a 16-month high", "CONFIRMED"),
+    (18, "WASHINGTON", "Trump: asked Putin to 'pull back'", "CLAIM"),
+    (19, "KYIV", "Zelensky slams Trump's Putin friendship", "CONFIRMED"),
+    (20, "MEDITERRANEAN", "Russian flotilla for Libya turns back", "CLAIM"),
+    (21, "MOSCOW", "Record defence budget since Soviet era", "CONFIRMED"),
+    (22, "SOUTHEAST ASIA", "Nvidia halts AI server shipments", "CLAIM"),
+    (23, "ROME", "Italy bans burqas in schools", "CONFIRMED"),
+    (24, "JUBA", "South Sudan lifts emergency in 4 states", "CONFIRMED"),
+    (25, "JOHANNESBURG", "Mashaba elected mayor in ANC deal", "CONFIRMED"),
+    (26, "KARACHI", "Building collapse toll rises to 7", "CONFIRMED"),
+    (27, "CAIRO", "Egyptians mourn tanker blast that killed 31", "CONFIRMED"),
+    (28, "FRANKFURT", "ECB picks Hernandez de Cos as chief", "CONFIRMED"),
+    (29, "BRASILIA", "Lula names Trabuco finance minister", "CONFIRMED"),
+    (30, "NEW DELHI", "VW drags rivals into tax fight", "CONFIRMED"),
+    (31, "BAGHDAD", "Iraq PM cracks down on armed factions", "CONFIRMED"),
+    (32, "BEIRUT", "UN peacekeepers to leave Lebanon", "CONFIRMED"),
+    (33, "NAIROBI", "Cult leader convicted over 123 deaths", "CONFIRMED"),
+    (34, "THE HAGUE", "Duterte ICC trial opens Monday", "CONFIRMED"),
+    (35, "DENVER", "Broncos-Steelers Black Friday NFL", "CONFIRMED"),
     (36, "DOHA", "Qatar GP: Antonelli tops practice", "CONFIRMED"),
     (37, "MILAN", "Marquez announces shock MotoGP exit", "CONFIRMED"),
     (38, "LONDON", "SAP weighs 10,000 job cuts in AI push", "CLAIM"),
@@ -156,13 +139,10 @@ TIMELINE = [
 
 PINS = [  # (num, lon, lat, label, dx, dy)
     (1, 57, 25, "Gulf of Oman", 12, 10), (2, 56, 26, "Hormuz", -52, -20),
-    (3, 42, 17, "Jazan", -46, 28),
-    (4, 4, 51, "Brussels", -66, -6), (5, 30, 50, "Kyiv", 12, -6),
+    (3, 42, 17, "Jazan", -46, 12),
+    (4, 4, 51, "Brussels", 12, -6), (5, 30, 50, "Kyiv", 12, -6),
     (6, -75, 40, "US East Coast", 12, -6),
     (7, 175, -41, "Wellington", -78, -6),
-    (8, 116, 40, "Beijing", 12, -6), (9, 37, -1, "Nairobi", 12, 10),
-    (10, -48, -16, "Brasilia", 12, -6), (11, 77, 28, "New Delhi", 12, -6),
-    (12, 12, 42, "Rome", 12, 16), (13, -105, 40, "Denver", 12, -6),
 ]
 
 CONTINENTS = [
@@ -200,16 +180,16 @@ def build():
     d = ImageDraw.Draw(img)
 
     # ---- header ----
-    d.rectangle([0, 0, W, 88], fill=NAVY)
-    d.text((16, 8), "THE WORLD IN ONE DAY", font=f(38, True), fill=(255, 255, 255))
-    d.text((16, 50), "FRIDAY 27 NOVEMBER 2026", font=f(24, True), fill=(255, 214, 90))
-    d.text((560, 14), "40 STORIES  ·  11 REGIONS", font=f(20, True), fill=(255, 255, 255))
-    d.text((560, 42), "20 FIELDS  ·  EVERY ONE FIRST", font=f(16), fill=(200, 210, 225))
-    d.text((560, 62), "REPORTED THIS FRIDAY", font=f(16), fill=(200, 210, 225))
+    d.rectangle([0, 0, W, 92], fill=NAVY)
+    d.text((16, 10), "THE WORLD IN ONE DAY", font=f(38, True), fill=(255, 255, 255))
+    d.text((16, 54), "FRIDAY 27 NOVEMBER 2026", font=f(24, True), fill=(255, 214, 90))
+    d.text((560, 18), "40 STORIES  ·  7 REGIONS", font=f(20, True), fill=(255, 255, 255))
+    d.text((560, 48), "EVERY ONE FIRST REPORTED", font=f(16), fill=(200, 210, 225))
+    d.text((560, 68), "THIS FRIDAY", font=f(16), fill=(200, 210, 225))
 
     # ---- lead panel ----
     num, name, tag, head, summ, src, label = PANELS[0]
-    lx, ly, lw, lh = 12, 96, 500, 328
+    lx, ly, lw, lh = 12, 100, 500, 328
     d.rectangle([lx, ly, lx + lw, ly + lh], outline=NAVY, width=2)
     img.paste(cover(art(name), lw, 218), (lx, ly))
     d.rectangle([lx, ly + 218, lx + lw, ly + lh], fill=(255, 255, 255))
@@ -224,7 +204,7 @@ def build():
            fill=RED if label == "CLAIM" else TEAL)
 
     # ---- grid panels 2-7 ----
-    gx, gy = 524, 96
+    gx, gy = 524, 100
     cw, ch, gap = 240, 106, 8
     for i, (num, name, tag, head, summ, src, label) in enumerate(PANELS[1:]):
         x = gx + (i % 2) * (cw + gap)
@@ -242,60 +222,44 @@ def build():
 
     # ---- timeline ----
     ty = 436
-    d.rectangle([0, ty, W, ty + 46], fill=(32, 48, 72))
-    d.text((12, ty + 4), "FRIDAY IN UTC", font=f(13, True), fill=(255, 214, 90))
-    d.line([(12, ty + 30), (W - 12, ty + 30)], fill=(255, 255, 255), width=2)
+    d.rectangle([0, ty, W, ty + 50], fill=(32, 48, 72))
+    d.text((12, ty + 6), "FRIDAY IN UTC", font=f(13, True), fill=(255, 214, 90))
+    d.line([(12, ty + 34), (W - 12, ty + 34)], fill=(255, 255, 255), width=2)
     seg = (W - 200) / len(TIMELINE)
     for i, (t, txt) in enumerate(TIMELINE):
         x = 190 + i * seg
-        d.ellipse([x - 4, ty + 26, x + 4, ty + 34], fill=(255, 214, 90))
+        d.ellipse([x - 4, ty + 30, x + 4, ty + 38], fill=(255, 214, 90))
         d.text((x - d.textlength(t, font=f(11, True)) / 2, ty + 4), t,
                font=f(11, True), fill=(255, 255, 255))
-        d.text((x - d.textlength(txt, font=f(8)) / 2, ty + 37), txt,
+        d.text((x - d.textlength(txt, font=f(8)) / 2, ty + 40), txt,
                font=f(8), fill=(200, 210, 225))
 
-    # ---- map (pin strip, leader-style) ----
-    mx, my, mw, mh = 12, 716, 1000, 84
+    # ---- map ----
+    mx, my, mw, mh = 12, 494, 1000, 174
     d.rectangle([mx, my, mx + mw, my + mh], fill=SEA, outline=NAVY, width=1)
-    d.text((mx + 10, my + 4), "WHERE IT HAPPENED", font=f(13, True), fill=NAVY)
+    d.text((mx + 10, my + 6), "WHERE IT HAPPENED", font=f(14, True), fill=NAVY)
 
     def proj(lon, lat):
-        return (mx + (lon + 170) / 360 * mw, my + 20 + (75 - lat) / 135 * (mh - 26))
+        return (mx + (lon + 170) / 360 * mw, my + 14 + (75 - lat) / 135 * (mh - 22))
 
     for poly in CONTINENTS:
         d.polygon([proj(lon, lat) for lon, lat in poly], fill=LAND, outline=LANDLINE)
     for num, lon, lat, lab, dx, dy in PINS:
         x, y = proj(lon, lat)
-        d.ellipse([x - 7, y - 7, x + 7, y + 7], fill=RED, outline=(255, 255, 255), width=1)
-        d.text((x - 3, y - 6), str(num), font=f(9, True), fill=(255, 255, 255))
-
-    # ---- grid panels 8-13 (full-size, 3 cols x 2 rows) ----
-    gy2, ch2, gap2 = 488, 106, 8
-    cw2 = 322
-    for i, (num, name, tag, head, src, label) in enumerate(MINI):
-        x = 12 + (i % 3) * (cw2 + gap2)
-        y = gy2 + (i // 3) * (ch2 + gap2)
-        d.rectangle([x, y, x + cw2, y + ch2], outline=NAVY, width=1)
-        img.paste(cover(art(name), cw2, 56), (x, y))
-        d.rectangle([x, y + 56, x + cw2, y + ch2], fill=(255, 255, 255))
-        d.ellipse([x + 4, y + 60, x + 22, y + 78], fill=RED)
-        d.text((x + 9, y + 61), str(num), font=f(12, True), fill=(255, 255, 255))
-        d.text((x + 26, y + 61), tag, font=f(9, True), fill=TEAL)
-        lines = wrap(d, head, f(11, True), cw2 - 10)
-        d.text((x + 5, y + 79), lines[0], font=f(11, True), fill=INK)
-        d.text((x + 5, y + 94), f"{src} · {label}",
-               font=f(9, True), fill=RED if label == "CLAIM" else TEAL)
+        d.ellipse([x - 9, y - 9, x + 9, y + 9], fill=RED, outline=(255, 255, 255), width=1)
+        d.text((x - 4, y - 7), str(num), font=f(11, True), fill=(255, 255, 255))
+        d.text((x + dx, y + dy), lab, font=f(10, True), fill=NAVY)
 
     # ---- also list ----
-    ay = 806
+    ay = 676
     d.text((12, ay), "ALSO ON FRIDAY 27 NOVEMBER 2026", font=f(15, True), fill=NAVY)
     d.line([(12, ay + 22), (W - 12, ay + 22)], fill=NAVY, width=1)
     colw = 336
     for i, (num, place, txt, label) in enumerate(ALSO):
-        col = i // 9
-        row = i % 9
+        col = i // 11
+        row = i % 11
         x = 12 + col * (colw + 8)
-        y = ay + 28 + row * 12
+        y = ay + 28 + row * 14
         line = f"{num} {place} — {txt} · {label}"
         avail = W - x - 12
         while d.textlength(line, font=f(9)) > avail and len(txt) > 12:
@@ -304,22 +268,22 @@ def build():
         d.text((x, y), line, font=f(9), fill=INK)
 
     # ---- date check ----
-    dy = 940
-    d.rectangle([0, dy, W, dy + 38], fill=(255, 243, 205), outline=GOLD, width=1)
-    d.text((12, dy + 2), "DATE CHECK — LEFT OUT BECAUSE THEY BROKE ON OTHER DAYS:",
-           font=f(11, True), fill=NAVY)
-    d.text((12, dy + 15),
+    dy = 880
+    d.rectangle([0, dy, W, dy + 62], fill=(255, 243, 205), outline=GOLD, width=1)
+    d.text((12, dy + 5), "DATE CHECK — LEFT OUT BECAUSE THEY BROKE ON OTHER DAYS:",
+           font=f(12, True), fill=NAVY)
+    d.text((12, dy + 24),
            "COP31 ends with no deal (22 Nov)  ·  Solomon Islands–Australia treaty (25 Nov)  ·  Nvidia's Huang returns (26 Nov)",
-           font=f(10), fill=INK)
-    d.text((12, dy + 27),
+           font=f(11), fill=INK)
+    d.text((12, dy + 42),
            "GTA VI launches (19 Nov)  ·  US sinks five Iranian tankers (18 Nov)  ·  Shenzhen trilateral (19 Nov)",
-           font=f(10), fill=INK)
+           font=f(11), fill=INK)
 
     # ---- footer ----
-    d.rectangle([0, 980, W, H], fill=NAVY)
-    d.text((12, 986), "FRIDAY 27 NOVEMBER 2026  ·  40 STORIES  ·  11 REGIONS  ·  20 FIELDS",
+    d.rectangle([0, 978, W, H], fill=NAVY)
+    d.text((12, 984), "FRIDAY 27 NOVEMBER 2026  ·  40 STORIES  ·  7 REGIONS",
            font=f(14, True), fill=(255, 255, 255))
-    d.text((12, 1006), "Sources: Reuters, AP, AFP, Al Jazeera, Japan Times, FAO/WFP, Kyiv Post",
+    d.text((12, 1004), "Sources: Reuters, AP, AFP, Al Jazeera, Japan Times, FAO/WFP, Kyiv Post",
            font=f(11), fill=(200, 210, 225))
 
     out = os.path.join(HERE, "entry.png")
