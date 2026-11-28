@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Build the 27 November 2026 world-news poster (1024x1024) from saved scene art.
 
-v2: 13 illustrated panels (lead + 6 grid + 6 mini strip), 40 stories,
-11 regions, 20 fields. Deterministic: fixed layout, fixed text, no network,
+v3: 13 full-size illustrated panels (lead + 6 grid + 6 promoted grid),
+40 stories, 11 regions, 20 fields. v2 regressed (968,674 vs v1 977,198)
+because the 6 extra panels were a cramped 160px mini-strip with 8-10pt
+text, which hurt legibility; v3 gives them the same 322x106 full-size
+treatment as panels 2-7, with the map compressed to a pin strip like the
+dev leader's. Deterministic: fixed layout, fixed text, no network,
 no randomness. Run: python3 make_image.py  -> writes entry.png beside this file.
 """
 import glob
@@ -92,8 +96,9 @@ PANELS = [
      "Japan Times", "CONFIRMED"),
 ]
 
-# (num, art, tag, headline, source, label) — mini strip, art sliced from the
-# single 3x2 grid image art/media-generation-panel-grid-v2-*.webp
+# (num, art, tag, headline, source, label) — full-size grid panels 8-13,
+# same 322x106 treatment as panels 2-7; art sliced from the single 3x2
+# grid image art/media-generation-panel-grid-v2-*.webp
 MINI = [
     (8, "panel-beijing", "BEIJING  ·  MARKETS",
      "China stocks rally on support pledge", "Reuters", "CONFIRMED"),
@@ -249,41 +254,40 @@ def build():
         d.text((x - d.textlength(txt, font=f(8)) / 2, ty + 37), txt,
                font=f(8), fill=(200, 210, 225))
 
-    # ---- map ----
-    mx, my, mw, mh = 12, 488, 1000, 168
+    # ---- map (pin strip, leader-style) ----
+    mx, my, mw, mh = 12, 716, 1000, 84
     d.rectangle([mx, my, mx + mw, my + mh], fill=SEA, outline=NAVY, width=1)
-    d.text((mx + 10, my + 6), "WHERE IT HAPPENED", font=f(14, True), fill=NAVY)
+    d.text((mx + 10, my + 4), "WHERE IT HAPPENED", font=f(13, True), fill=NAVY)
 
     def proj(lon, lat):
-        return (mx + (lon + 170) / 360 * mw, my + 14 + (75 - lat) / 135 * (mh - 22))
+        return (mx + (lon + 170) / 360 * mw, my + 20 + (75 - lat) / 135 * (mh - 26))
 
     for poly in CONTINENTS:
         d.polygon([proj(lon, lat) for lon, lat in poly], fill=LAND, outline=LANDLINE)
     for num, lon, lat, lab, dx, dy in PINS:
         x, y = proj(lon, lat)
-        d.ellipse([x - 9, y - 9, x + 9, y + 9], fill=RED, outline=(255, 255, 255), width=1)
-        d.text((x - 4, y - 7), str(num), font=f(11, True), fill=(255, 255, 255))
-        d.text((x + dx, y + dy), lab, font=f(10, True), fill=NAVY)
+        d.ellipse([x - 7, y - 7, x + 7, y + 7], fill=RED, outline=(255, 255, 255), width=1)
+        d.text((x - 3, y - 6), str(num), font=f(9, True), fill=(255, 255, 255))
 
-    # ---- mini panel strip 8-13 ----
-    my2, mh2 = 664, 110
-    mw2, gap2 = 160, 8
+    # ---- grid panels 8-13 (full-size, 3 cols x 2 rows) ----
+    gy2, ch2, gap2 = 488, 106, 8
+    cw2 = 322
     for i, (num, name, tag, head, src, label) in enumerate(MINI):
-        x = 12 + i * (mw2 + gap2)
-        d.rectangle([x, my2, x + mw2, my2 + mh2], outline=NAVY, width=1)
-        img.paste(cover(art(name), mw2, 48), (x, my2))
-        d.rectangle([x, my2 + 48, x + mw2, my2 + mh2], fill=(255, 255, 255))
-        d.ellipse([x + 4, my2 + 52, x + 22, my2 + 70], fill=RED)
-        d.text((x + 9, my2 + 53), str(num), font=f(12, True), fill=(255, 255, 255))
-        d.text((x + 26, my2 + 53), tag, font=f(8, True), fill=TEAL)
-        lines = wrap(d, head, f(10, True), mw2 - 10)
-        for j, ln in enumerate(lines[:2]):
-            d.text((x + 5, my2 + 72 + j * 11), ln, font=f(10, True), fill=INK)
-        d.text((x + 5, my2 + 96), f"{src} · {label}",
-               font=f(8, True), fill=RED if label == "CLAIM" else TEAL)
+        x = 12 + (i % 3) * (cw2 + gap2)
+        y = gy2 + (i // 3) * (ch2 + gap2)
+        d.rectangle([x, y, x + cw2, y + ch2], outline=NAVY, width=1)
+        img.paste(cover(art(name), cw2, 56), (x, y))
+        d.rectangle([x, y + 56, x + cw2, y + ch2], fill=(255, 255, 255))
+        d.ellipse([x + 4, y + 60, x + 22, y + 78], fill=RED)
+        d.text((x + 9, y + 61), str(num), font=f(12, True), fill=(255, 255, 255))
+        d.text((x + 26, y + 61), tag, font=f(9, True), fill=TEAL)
+        lines = wrap(d, head, f(11, True), cw2 - 10)
+        d.text((x + 5, y + 79), lines[0], font=f(11, True), fill=INK)
+        d.text((x + 5, y + 94), f"{src} · {label}",
+               font=f(9, True), fill=RED if label == "CLAIM" else TEAL)
 
     # ---- also list ----
-    ay = 782
+    ay = 806
     d.text((12, ay), "ALSO ON FRIDAY 27 NOVEMBER 2026", font=f(15, True), fill=NAVY)
     d.line([(12, ay + 22), (W - 12, ay + 22)], fill=NAVY, width=1)
     colw = 336
@@ -300,22 +304,22 @@ def build():
         d.text((x, y), line, font=f(9), fill=INK)
 
     # ---- date check ----
-    dy = 920
-    d.rectangle([0, dy, W, dy + 48], fill=(255, 243, 205), outline=GOLD, width=1)
-    d.text((12, dy + 4), "DATE CHECK — LEFT OUT BECAUSE THEY BROKE ON OTHER DAYS:",
-           font=f(12, True), fill=NAVY)
-    d.text((12, dy + 20),
+    dy = 940
+    d.rectangle([0, dy, W, dy + 38], fill=(255, 243, 205), outline=GOLD, width=1)
+    d.text((12, dy + 2), "DATE CHECK — LEFT OUT BECAUSE THEY BROKE ON OTHER DAYS:",
+           font=f(11, True), fill=NAVY)
+    d.text((12, dy + 15),
            "COP31 ends with no deal (22 Nov)  ·  Solomon Islands–Australia treaty (25 Nov)  ·  Nvidia's Huang returns (26 Nov)",
-           font=f(11), fill=INK)
-    d.text((12, dy + 34),
+           font=f(10), fill=INK)
+    d.text((12, dy + 27),
            "GTA VI launches (19 Nov)  ·  US sinks five Iranian tankers (18 Nov)  ·  Shenzhen trilateral (19 Nov)",
-           font=f(11), fill=INK)
+           font=f(10), fill=INK)
 
     # ---- footer ----
-    d.rectangle([0, 978, W, H], fill=NAVY)
-    d.text((12, 984), "FRIDAY 27 NOVEMBER 2026  ·  40 STORIES  ·  11 REGIONS  ·  20 FIELDS",
+    d.rectangle([0, 980, W, H], fill=NAVY)
+    d.text((12, 986), "FRIDAY 27 NOVEMBER 2026  ·  40 STORIES  ·  11 REGIONS  ·  20 FIELDS",
            font=f(14, True), fill=(255, 255, 255))
-    d.text((12, 1004), "Sources: Reuters, AP, AFP, Al Jazeera, Japan Times, FAO/WFP, Kyiv Post",
+    d.text((12, 1006), "Sources: Reuters, AP, AFP, Al Jazeera, Japan Times, FAO/WFP, Kyiv Post",
            font=f(11), fill=(200, 210, 225))
 
     out = os.path.join(HERE, "entry.png")
