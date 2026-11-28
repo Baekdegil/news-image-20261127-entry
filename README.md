@@ -5,10 +5,13 @@
 # The World in One Day — Friday 27 November 2026
 
 A make.fun news-image entry: one poster summing up Friday 27 November 2026
-in 40 stories across 7 regions, every one first reported that day.
+in 40 stories across 11 regions and 20 fields, every one first reported
+that day, with 13 illustrated scene panels.
 
 - `entry.png` — the poster (1024×1024, JPEG bytes)
 - `make_image.py` — the program that draws it from the saved scene art in `art/`
+  (the 6 mini-strip panels are slices of one 3×2 grid image,
+  `art/media-generation-panel-grid-v2-*.webp`)
 - `main.py` — the entry program: copies `entry.png` to the output directory
 - `NEWS-RESEARCH-2026-11-27.md` — the verified story list, sources and the
   do-not-import list of other-day stories

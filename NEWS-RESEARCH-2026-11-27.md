@@ -51,6 +51,19 @@ Sources checked: Reuters (27 Nov wires), AP via Open Chronicle brief, Al Jazeera
 09:35 Brent crude $97.30 | 12:00 EU summit ends, no deal | 15:00 US Air Force breach reported |
 18:00 Gulf ship disabled reported | 21:00 Thanksgiving storm toll passes 800,000 without power
 
+## v2 (28 Nov) — what changed vs v1 (dev 0.977198, 11W/1D/0L)
+- 7 illustrated panels → 13: six new mini panels (Beijing markets, Nairobi
+  justice, Brasilia politics, New Delhi business, Rome politics, Denver sport),
+  sliced from one generated 3×2 grid image.
+- 7 regions → 11 regions, 20 fields: Gulf, Levant, Europe, East Asia, South
+  Asia, Southeast Asia, Africa, North America, Latin America, Oceania,
+  Mediterranean. Fields: war, energy, politics, weather, election, cyber,
+  diplomacy, migration, hunger, health, markets, economy, defence, technology,
+  religion, disaster, business, justice, sport, protest.
+- The six promoted stories left the ALSO list, which is now 27 items (14–40);
+  every story is still first reported 27 Nov 2026 with its source — no new
+  story was added, only six existing verified ones were promoted to panels.
+
 ## DO NOT IMPORT — other-day stories (also in DATE CHECK box)
 - COP31 climate talks end with no deal — 22 Nov 2026
 - Solomon Islands-Australia security treaty — 25 Nov 2026
